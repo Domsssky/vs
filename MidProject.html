@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://code.jquery.com/jquery-4.0.0.js"></script>
+    <script src="Book.js"></script>
+</head>
+<body>
+    <div class="container mt-5">
+    <h2>📚 E-Library Management</h2>
+    
+    <form id="bookForm" class="card p-4 mb-4">
+        <div class="row">
+            <div class="col-md-4"><input type="text" id="title" placeholder="Book Title" required></div>
+            <div class="col-md-3"><input type="text" id="author" placeholder="Author" required></div>
+            <div class="col-md-3">
+                <select id="category" class="form-control">
+                    <option value="Fiction">Fiction</option>
+                    <option value="Science">Science</option>
+                    <option value="History">History</option>
+                </select>
+            </div>
+            <div> <input type="checkbox" id="availability">Available?</div>
+            <div class="col-md-2"><button type="submit" class="btn btn-primary w-100" src="">Add Book</button></div>
+        </div>
+    </form>
+    
+    <input type="text" id="searchInput" class="form-control mb-3" placeholder="Search by title or author...">
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Category</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="bookList"></tbody>
+    </table>
+</div>
+
+<script>
+    $(function() {
+    let bookList = [];
+    let bookId = 0;
+
+    $('#bookForm').on('submit', function(e) {
+        e.preventDefault();
+
+        
+        const newBook = new Book(
+            bookId++, 
+            $('#title').val(),
+            $('#author').val(),
+            $('#category').val(),
+            $('#availability').prop('checked')
+        );
+
+        bookList.push(newBook);
+        $('#bookList').fadeOut(1000).fadeIn(500);
+        this.reset();
+        renderBooks();
+    });
+
+
+    $('#bookList').on('click', '.delete-btn', function() {
+        const id = $(this).data('id');
+        bookList = bookList.filter(book => book.id !== id);
+        renderBooks();
+    });
+
+
+
+    function renderBooks() {
+        const list = $('#bookList');
+        list.empty();
+        
+
+        bookList.forEach(book => {
+            list.append(`
+                <tr>
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td><span class="badge bg-info">${book.category}</span></td>
+                    <td>${book.isAvailable ? '✅ Available' : '❌ Borrowed'}</td>
+                    <td>
+                        <button class="btn btn-danger btn-sm delete-btn" data-id="${book.id}">Delete</button>
+                    </td>
+                </tr>
+            `);
+        });
+    }
+});
+</script>
+
+</body>
+</html>
